@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>EarCraft Studio — Piano & Ear Trainer</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #1a2333;
+      --border: #273349;
+      --text: #f3f6fc;
+      --muted: #93a4bd;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --good: #10b981;
+      --good-soft: rgba(16, 185, 129, 0.18);
+      --bad: #ef4444;
+      --bad-soft: rgba(239, 68, 68, 0.18);
+      --blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #162033 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 9px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .prompt-box {
+      background: linear-gradient(135deg, #172133 0%, #101724 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prompt-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .prompt-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .play-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b0f17;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
+    }
+
+    .feedback {
+      min-height: 34px;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+
+    .feedback.good {
+      background: var(--good-soft);
+      border-color: var(--good);
+      color: #6ee7b7;
+    }
+
+    .feedback.bad {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: #fca5a5;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .options-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .opt-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .opt-btn:active {
+      transform: scale(0.97);
+    }
+
+    .opt-btn.correct {
+      background: var(--good-soft);
+      border-color: var(--good);
+      color: #6ee7b7;
+    }
+
+    .opt-btn.wrong {
+      background: var(--bad-soft);
+      border-color: var(--bad);
+      color: #fca5a5;
+    }
+
+    .builder-slots {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .note-badge {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .piano-wrap {
+      background: #0a0d14;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px 8px;
+    }
+
+    .piano-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+
+    .piano-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .piano {
+      position: relative;
+      width: 100%;
+      height: 152px;
+      touch-action: none;
+    }
+
+    .white-keys {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      gap: 2px;
+    }
+
+    .w-key {
+      flex: 1;
+      height: 100%;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 92%, #cbd5e1 100%);
+      border: 1px solid #94a3b8;
+      border-radius: 0 0 7px 7px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      color: #475569;
+      font-size: 9px;
+      font-weight: 700;
+      transition: background 0.08s ease, transform 0.06s ease;
+    }
+
+    .w-key.active {
+      background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%);
+      color: #0b0f17;
+      transform: translateY(2px);
+    }
+
+    .w-key.target {
+      background: linear-gradient(180deg, #a7f3d0 0%, #10b981 100%);
+      color: #052e16;
+    }
+
+    .w-key.selected {
+      background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 100%);
+      color: #082f49;
+    }
+
+    .b-key {
+      position: absolute;
+      top: 0;
+      width: 4.5%;
+      height: 60%;
+      background: linear-gradient(180deg, #334155 0%, #0f172a 85%, #020617 100%);
+      border: 1px solid #020617;
+      border-radius: 0 0 5px 5px;
+      z-index: 3;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 5px;
+      color: #94a3b8;
+      font-size: 8px;
+      font-weight: 700;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+      transition: background 0.08s ease, transform 0.06s ease;
+    }
+
+    .b-key.active {
+      background: linear-gradient(180deg, #fbbf24 0%, #b45309 100%);
+      color: #0b0f17;
+      transform: translateY(2px);
+    }
+
+    .b-key.target {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      color: #022c22;
+    }
+
+    .b-key.selected {
+      background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+      color: #082f49;
+    }
+
+    .labels-hidden .key-lbl {
+      opacity: 0;
+    }
+
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .chord-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .chord-pill span {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .chord-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-title">EarCraft Studio</div>
+        <div class="brand-sub">Chords · Intervals · Touch Piano</div>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">
+          <div class="stat-val" id="statScore">0</div>
+          <div class="stat-lbl">Score</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-val" id="statStreak">0</div>
+          <div class="stat-lbl">Streak</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-val" id="statAcc">--</div>
+          <div class="stat-lbl">Acc</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="chords">Chords</button>
+      <button class="tab-btn" data-mode="intervals">Intervals</button>
+      <button class="tab-btn" data-mode="builder">Build</button>
+      <button class="tab-btn" data-mode="explore">Piano</button>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="row-between">
+        <div class="pill-group" id="difficultyGroup">
+          <button class="chip active" data-diff="easy">Beginner</button>
+          <button class="chip" data-diff="medium">Intermediate</button>
+          <button class="chip" data-diff="pro">Pro</button>
+        </div>
+        <div class="pill-group" id="playbackGroup">
+          <button class="chip active" data-style="harmonic">Together</button>
+          <button class="chip" data-style="arpeggio">Broken</button>
+        </div>
+      </div>
+
+      <div class="prompt-box">
+        <div class="prompt-title" id="promptTitle">Listen & Identify the Chord</div>
+        <div class="prompt-sub" id="promptSub">Tap Play to hear the sound, then pick your answer</div>
+        <div class="play-controls">
+          <button class="btn-primary" id="btnPlay">Play Sound</button>
+          <button class="btn-secondary" id="btnArp">Broken / Slow</button>
+          <button class="btn-secondary" id="btnNext">Next →</button>
+        </div>
+        <div class="builder-slots hidden" id="builderSlots"></div>
+      </div>
+
+      <div class="feedback" id="feedback">Ready! Tap Play Sound to start.</div>
+
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="row-between hidden" id="builderActions">
+        <button class="btn-secondary" id="btnClearBuild">Clear Keys</button>
+        <button class="btn-primary" id="btnCheckBuild">Check Chord</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="exploreCard">
+      <div class="row-between">
+        <div class="prompt-title" style="font-size:14px;">Chord Explorer (Tap to Hear + Light Keys)</div>
+        <div class="pill-group" id="rootPicker"></div>
+      </div>
+      <div class="explorer-grid" id="explorerGrid"></div>
+      <div class="feedback" id="exploreInfo">Tap any chord above or play freely on the piano below.</div>
+    </div>
+
+    <div class="piano-wrap">
+      <div class="piano-top">
+        <span class="piano-hint" id="pianoHint">Touch keys to play · C4 – B5</span>
+        <div class="pill-group">
+          <button class="chip active" id="btnToggleLabels">Labels: ON</button>
+        </div>
+      </div>
+      <div class="piano" id="piano"></div>
+    </div>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function playNote(midi, delaySec = 0, durSec = 1.15, gainLevel = 0.24) {
+      const ctx = getCtx();
+      const now = ctx.currentTime + delaySec;
+      const freq = midiToFreq(midi);
+
+      const master = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(Math.min(6000, freq * 6.5), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(400, freq * 2.1), now + durSec);
+
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(gainLevel, now + 0.012);
+      master.gain.exponentialRampToValueAtTime(gainLevel * 0.48, now + 0.16);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+
+      const osc1 = ctx.createOscillator();
+      osc1.type = "triangle";
+      osc1.frequency.setValueAtTime(freq, now);
+
+      const osc2 = ctx.createOscillator();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.26;
+
+      const osc3 = ctx.createOscillator();
+      osc3.type = "sine";
+      osc3.frequency.setValueAtTime(freq * 3, now);
+      const g3 = ctx.createGain();
+      g3.gain.value = 0.09;
+
+      osc1.connect(filter);
+      osc2.connect(g2);
+      g2.connect(filter);
+      osc3.connect(g3);
+      g3.connect(filter);
+      filter.connect(master);
+      master.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc3.start(now);
+      osc1.stop(now + durSec + 0.05);
+      osc2.stop(now + durSec + 0.05);
+      osc3.stop(now + durSec + 0.05);
+    }
+
+    const NOTE_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+    const CHORD_TYPES = {
+      maj:  { name: "Major",       short: "Maj",  intervals: [0, 4, 7],      tier: "easy",   formula: "1 - 3 - 5" },
+      min:  { name: "Minor",       short: "m",    intervals: [0, 3, 7],      tier: "easy",   formula: "1 - b3 - 5" },
+      dim:  { name: "Diminished",  short: "dim",  intervals: [0, 3, 6],      tier: "medium", formula: "1 - b3 - b5" },
+      aug:  { name: "Augmented",   short: "aug",  intervals: [0, 4, 8],      tier: "medium", formula: "1 - 3 - #5" },
+      sus4: { name: "Sus4",        short: "sus4", intervals: [0, 5, 7],      tier: "medium", formula: "1 - 4 - 5" },
+      dom7: { name: "Dominant 7",  short: "7",    intervals: [0, 4, 7, 10],  tier: "medium", formula: "1 - 3 - 5 - b7" },
+      maj7: { name: "Major 7",     short: "maj7", intervals: [0, 4, 7, 11],  tier: "pro",    formula: "1 - 3 - 5 - 7" },
+      min7: { name: "Minor 7",     short: "m7",   intervals: [0, 3, 7, 10],  tier: "pro",    formula: "1 - b3 - 5 - b7" },
+      m7b5: { name: "Half-Dim 7",  short: "m7b5", intervals: [0, 3, 6, 10],  tier: "pro",    formula: "1 - b3 - b5 - b7" },
+    };
+
+    const INTERVAL_TYPES = [
+      { id: "m2", name: "Minor 2nd",   semi: 1,  tier: "pro" },
+      { id: "M2", name: "Major 2nd",   semi: 2,  tier: "medium" },
+      { id: "m3", name: "Minor 3rd",   semi: 3,  tier: "easy" },
+      { id: "M3", name: "Major 3rd",   semi: 4,  tier: "easy" },
+      { id: "P4", name: "Perfect 4th", semi: 5,  tier: "easy" },
+      { id: "TT", name: "Tritone",     semi: 6,  tier: "pro" },
+      { id: "P5", name: "Perfect 5th", semi: 7,  tier: "easy" },
+      { id: "m6", name: "Minor 6th",   semi: 8,  tier: "medium" },
+      { id: "M6", name: "Major 6th",   semi: 9,  tier: "medium" },
+      { id: "m7", name: "Minor 7th",   semi: 10, tier: "pro" },
+      { id: "M7", name: "Major 7th",   semi: 11, tier: "pro" },
+      { id: "P8", name: "Octave",      semi: 12, tier: "easy" },
+    ];
+
+    function midiLabel(midi) {
+      const n = NOTE_NAMES[midi % 12];
+      const oct = Math.floor(midi / 12) - 1;
+      return `${n}${oct}`;
+    }
+
+    const PIANO_START = 60;
+    const PIANO_END = 83;
+    const keyEls = new Map();
+
+    function buildPiano() {
+      const piano = document.getElementById("piano");
+      piano.innerHTML = "";
+      const whiteWrap = document.createElement("div");
+      whiteWrap.className = "white-keys";
+      piano.appendChild(whiteWrap);
+
+      const whites = [];
+      for (let m = PIANO_START; m <= PIANO_END; m++) {
+        const pc = m % 12;
+        const isBlack = [1, 3, 6, 8, 10].includes(pc);
+        if (!isBlack) {
+          whites.push(m);
+          const el = document.createElement("button");
+          el.type = "button";
+          el.className = "w-key";
+          el.dataset.midi = m;
+          el.innerHTML = `<span class="key-lbl">${midiLabel(m)}</span>`;
+          whiteWrap.appendChild(el);
+          keyEls.set(m, el);
+        }
+      }
+
+      const totalWhite = whites.length;
+      let whiteIndex = -1;
+      for (let m = PIANO_START; m <= PIANO_END; m++) {
+        const pc = m % 12;
+        const isBlack = [1, 3, 6, 8, 10].includes(pc);
+        if (!isBlack) {
+          whiteIndex++;
+        } else {
+          const el = document.createElement("button");
+          el.type = "button";
+          el.className = "b-key";
+          el.dataset.midi = m;
+          const leftPct = ((whiteIndex + 1) / totalWhite) * 100 - 2.25;
+          el.style.left = `${leftPct}%`;
+          el.innerHTML = `<span class="key-lbl">${NOTE_NAMES[pc]}</span>`;
+          piano.appendChild(el);
+          keyEls.set(m, el);
+        }
+      }
+
+      piano.addEventListener("pointerdown", (e) => {
+        const btn = e.target.closest("[data-midi]");
+        if (!btn) return;
+        e.preventDefault();
+        handlePianoTap(Number(btn.dataset.midi));
+      });
+    }
+
+    function flashKey(midi, cls = "active", durationMs = 380) {
+      const el = keyEls.get(midi);
+      if (!el) return;
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), durationMs);
+    }
+
+    function clearKeyHighlights() {
+      keyEls.forEach((el) => el.classList.remove("target", "selected", "active"));
+    }
+
+    function highlightTargetKeys(midis, cls = "target") {
+      clearKeyHighlights();
+      midis.forEach((m) => {
+        const el = keyEls.get(m);
+        if (el) el.classList.add(cls);
+      });
+    }
+
+    const state = {
+      mode: "chords",
+      difficulty: "easy",
+      playbackStyle: "harmonic",
+      score: Number(localStorage.getItem("ec_score") || 0),
+      streak: Number(localStorage.getItem("ec_streak") || 0),
+      total: Number(localStorage.getItem("ec_total") || 0),
+      correct: Number(localStorage.getItem("ec_correct") || 0),
+      question: null,
+      answered: false,
+      builtMidis: [],
+      exploreRoot: 60,
+    };
+
+    function saveStats() {
+      localStorage.setItem("ec_score", state.score);
+      localStorage.setItem("ec_streak", state.streak);
+      localStorage.setItem("ec_total", state.total);
+      localStorage.setItem("ec_correct", state.correct);
+      document.getElementById("statScore").textContent = state.score;
+      document.getElementById("statStreak").textContent = state.streak;
+      const acc = state.total ? Math.round((state.correct / state.total) * 100) + "%" : "--";
+      document.getElementById("statAcc").textContent = acc;
+    }
+
+    function setFeedback(text, kind = "") {
+      const fb = document.getElementById("feedback");
+      fb.textContent = text;
+      fb.className = "feedback" + (kind ? " " + kind : "");
+    }
+
+    function allowedTiers(diff) {
+      if (diff === "easy") return ["easy"];
+      if (diff === "medium") return ["easy", "medium"];
+      return ["easy", "medium", "pro"];
+    }
+
+    function playQuestionSound(forceArp = false) {
+      if (!state.question) return;
+      const notes = state.question.notes;
+      const useArp = forceArp || state.playbackStyle === "arpeggio" || state.mode === "intervals";
+      if (useArp) {
+        const step = state.mode === "intervals" ? 0.45 : 0.24;
+        notes.forEach((m, i) => playNote(m, i * step, 1.15, 0.24));
+      } else {
+        notes.forEach((m) => playNote(m, 0, 1.35, 0.19));
+      }
+    }
+
+    function nextQuestion() {
+      clearKeyHighlights();
+      state.answered = false;
+      state.builtMidis = [];
+      const tiers = allowedTiers(state.difficulty);
+
+      const optsGrid = document.getElementById("optionsGrid");
+      const builderSlots = document.getElementById("builderSlots");
+      const builderActions = document.getElementById("builderActions");
+      const playbackGroup = document.getElementById("playbackGroup");
+
+      if (state.mode === "chords") {
+        optsGrid.classList.remove("hidden");
+        builderSlots.classList.add("hidden");
+        builderActions.classList.add("hidden");
+        playbackGroup.classList.remove("hidden");
+
+        const pool = Object.entries(CHORD_TYPES).filter(([, c]) => tiers.includes(c.tier));
+        const [ansKey, ansChord] = pool[Math.floor(Math.random() * pool.length)];
+        const root = 60 + Math.floor(Math.random() * 12);
+        const notes = ansChord.intervals.map((i) => root + i);
+
+        const choices = [[ansKey, ansChord]];
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        for (const item of shuffled) {
+          if (choices.length >= Math.min(6, pool.length)) break;
+          if (!choices.some(([k]) => k === item[0])) choices.push(item);
+        }
+        choices.sort(() => Math.random() - 0.5);
+
+        state.question = { kind: "chord", key: ansKey, label: `${NOTE_NAMES[root % 12]} ${ansChord.name}`, chord: ansChord, notes };
+        document.getElementById("promptTitle").textContent = "Listen & Identify the Chord Quality";
+        document.getElementById("promptSub").textContent = "Tap Play Sound, then choose the chord type below";
+        setFeedback("Listening challenge ready — tap Play Sound.");
+
+        optsGrid.className = choices.length >= 5 ? "options-grid cols-3" : "options-grid";
+        optsGrid.innerHTML = "";
+        choices.forEach(([key, ch]) => {
+          const b = document.createElement("button");
+          b.className = "opt-btn";
+          b.textContent = ch.name;
+          b.onclick = () => checkMcq(key, b);
+          optsGrid.appendChild(b);
+        });
+      } else if (state.mode === "intervals") {
+        optsGrid.classList.remove("hidden");
+        builderSlots.classList.add("hidden");
+        builderActions.classList.add("hidden");
+        playbackGroup.classList.remove("hidden");
+
+        const pool = INTERVAL_TYPES.filter((x) => tiers.includes(x.tier));
+        const ans = pool[Math.floor(Math.random() * pool.length)];
+        const root = 60 + Math.floor(Math.random() * 11);
+        const notes = [root, root + ans.semi];
+
+        const choices = [ans];
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        for (const item of shuffled) {
+          if (choices.length >= Math.min(6, pool.length)) break;
+          if (!choices.some((c) => c.id === item.id)) choices.push(item);
+        }
+        choices.sort((a, b) => a.semi - b.semi);
+
+        state.question = { kind: "interval", key: ans.id, label: ans.name, notes };
+        document.getElementById("promptTitle").textContent = "Listen & Identify the Interval";
+        document.getElementById("promptSub").textContent = `${midiLabel(notes[0])} → ?`;
+        setFeedback("Tap Play Sound to hear the two notes.");
+
+        optsGrid.className = choices.length >= 5 ? "options-grid cols-3" : "options-grid";
+        optsGrid.innerHTML = "";
+        choices.forEach((iv) => {
+          const b = document.createElement("button");
+          b.className = "opt-btn";
+          b.textContent = iv.name;
+          b.onclick = () => checkMcq(iv.id, b);
+          optsGrid.appendChild(b);
+        });
+      } else if (state.mode === "builder") {
+        optsGrid.classList.add("hidden");
+        builderSlots.classList.remove("hidden");
+        builderActions.classList.remove("hidden");
+        playbackGroup.classList.add("hidden");
+
+        const pool = Object.entries(CHORD_TYPES).filter(([, c]) => tiers.includes(c.tier));
+        const [ansKey, ansChord] = pool[Math.floor(Math.random() * pool.length)];
+        const root = 60 + Math.floor(Math.random() * 12);
+        const notes = ansChord.intervals.map((i) => root + i);
+
+        state.question = { kind: "builder", key: ansKey, label: `${NOTE_NAMES[root % 12]} ${ansChord.name}`, chord: ansChord, notes };
+        document.getElementById("promptTitle").textContent = `Build: ${NOTE_NAMES[root % 12]} ${ansChord.name}`;
+        document.getElementById("promptSub").textContent = `Tap ${notes.length} keys on the piano (${ansChord.formula}), then tap Check Chord`;
+        setFeedback("Tap keys on the piano to select your chord notes.");
+        renderBuilderSlots();
+      }
+    }
+
+    function checkMcq(chosenKey, btn) {
+      if (state.answered) return;
+      state.answered = true;
+      state.total++;
+
+      const ok = chosenKey === state.question.key;
+      if (ok) {
+        state.correct++;
+        state.streak++;
+        state.score += 10 + Math.min(20, state.streak * 2);
+        btn.classList.add("correct");
+        setFeedback(`Correct! ${state.question.label} (${state.question.notes.map(midiLabel).join(" - ")})`, "good");
+      } else {
+        state.streak = 0;
+        btn.classList.add("wrong");
+        document.querySelectorAll(".opt-btn").forEach((b) => {
+          if (
+            (state.question.chord && b.textContent === state.question.chord.name) ||
+            (!state.question.chord && b.textContent === state.question.label)
+          ) {
+            b.classList.add("correct");
+          }
+        });
+        setFeedback(`Not quite — that was ${state.question.label} (${state.question.notes.map(midiLabel).join(" - ")})`, "bad");
+      }
+      highlightTargetKeys(state.question.notes, "target");
+      playQuestionSound(true);
+      saveStats();
+    }
+
+    function renderBuilderSlots() {
+      const slots = document.getElementById("builderSlots");
+      slots.innerHTML = "";
+      if (!state.builtMidis.length) {
+        slots.innerHTML = `<span class="piano-hint">No keys selected yet</span>`;
+        return;
+      }
+      [...state.builtMidis]
+        .sort((a, b) => a - b)
+        .forEach((m) => {
+          const s = document.createElement("span");
+          s.className = "note-badge";
+          s.textContent = midiLabel(m);
+          slots.appendChild(s);
+        });
+    }
+
+    function handlePianoTap(midi) {
+      playNote(midi, 0, 1.0, 0.25);
+      if (state.mode === "builder" && !state.answered) {
+        const idx = state.builtMidis.indexOf(midi);
+        const el = keyEls.get(midi);
+        if (idx >= 0) {
+          state.builtMidis.splice(idx, 1);
+          if (el) el.classList.remove("selected");
+        } else {
+          if (state.builtMidis.length < state.question.notes.length) {
+            state.builtMidis.push(midi);
+            if (el) el.classList.add("selected");
+          }
+        }
+        renderBuilderSlots();
+      } else {
+        flashKey(midi, "active", 320);
+      }
+    }
+
+    document.getElementById("btnClearBuild").onclick = () => {
+      if (state.answered) return;
+      state.builtMidis = [];
+      clearKeyHighlights();
+      renderBuilderSlots();
+    };
+
+    document.getElementById("btnCheckBuild").onclick = () => {
+      if (state.answered || !state.question) return;
+      if (state.builtMidis.length < state.question.notes.length) {
+        setFeedback(`Select ${state.question.notes.length} keys first (currently ${state.builtMidis.length}).`);
+        return;
+      }
+      state.answered = true;
+      state.total++;
+      const targetPcs = [...new Set(state.question.notes.map((m) => m % 12))].sort((a, b) => a - b);
+      const userPcs = [...new Set(state.builtMidis.map((m) => m % 12))].sort((a, b) => a - b);
+      const ok =
+        targetPcs.length === userPcs.length &&
+        targetPcs.every((v, i) => v === userPcs[i]);
+
+      if (ok) {
+        state.correct++;
+        state.streak++;
+        state.score += 15 + Math.min(25, state.streak * 2);
+        setFeedback(`Nailed it! ${state.question.label} = ${state.question.notes.map(midiLabel).join(" - ")}`, "good");
+      } else {
+        state.streak = 0;
+        setFeedback(`Close! ${state.question.label} is ${state.question.notes.map(midiLabel).join(" - ")}`, "bad");
+      }
+      highlightTargetKeys(state.question.notes, "target");
+      playQuestionSound(true);
+      saveStats();
+    };
+
+    function renderExplorer() {
+      const rootPicker = document.getElementById("rootPicker");
+      rootPicker.innerHTML = "";
+      NOTE_NAMES.forEach((name, idx) => {
+        const b = document.createElement("button");
+        b.className = "chip" + (state.exploreRoot === 60 + idx ? " active" : "");
+        b.textContent = name;
+        b.onclick = () => {
+          state.exploreRoot = 60 + idx;
+          renderExplorer();
+        };
+        rootPicker.appendChild(b);
+      });
+
+      const grid = document.getElementById("explorerGrid");
+      grid.innerHTML = "";
+      Object.entries(CHORD_TYPES).forEach(([, ch]) => {
+        const notes = ch.intervals.map((i) => state.exploreRoot + i);
+        const btn = document.createElement("button");
+        btn.className = "chord-pill";
+        btn.innerHTML = `${NOTE_NAMES[state.exploreRoot % 12]}${ch.short}<span>${ch.formula}</span>`;
+        btn.onclick = () => {
+          document.querySelectorAll(".chord-pill").forEach((x) => x.classList.remove("active"));
+          btn.classList.add("active");
+          highlightTargetKeys(notes, "target");
+          notes.forEach((m, i) => playNote(m, i * 0.04, 1.4, 0.2));
+          document.getElementById("exploreInfo").textContent =
+            `${NOTE_NAMES[state.exploreRoot % 12]} ${ch.name}: ${notes.map(midiLabel).join(" · ")}`;
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((tab) => {
+      tab.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        state.mode = tab.dataset.mode;
+
+        const quizCard = document.getElementById("quizCard");
+        const exploreCard = document.getElementById("exploreCard");
+        if (state.mode === "explore") {
+          quizCard.classList.add("hidden");
+          exploreCard.classList.remove("hidden");
+          clearKeyHighlights();
+          renderExplorer();
+        } else {
+          exploreCard.classList.add("hidden");
+          quizCard.classList.remove("hidden");
+          nextQuestion();
+        }
+      };
+    });
+
+    document.querySelectorAll("#difficultyGroup .chip").forEach((c) => {
+      c.onclick = () => {
+        document.querySelectorAll("#difficultyGroup .chip").forEach((x) => x.classList.remove("active"));
+        c.classList.add("active");
+        state.difficulty = c.dataset.diff;
+        nextQuestion();
+      };
+    });
+
+    document.querySelectorAll("#playbackGroup .chip").forEach((c) => {
+      c.onclick = () => {
+        document.querySelectorAll("#playbackGroup .chip").forEach((x) => x.classList.remove("active"));
+        c.classList.add("active");
+        state.playbackStyle = c.dataset.style;
+        playQuestionSound(false);
+      };
+    });
+
+    document.getElementById("btnPlay").onclick = () => playQuestionSound(false);
+    document.getElementById("btnArp").onclick = () => playQuestionSound(true);
+    document.getElementById("btnNext").onclick = () => nextQuestion();
+
+    document.getElementById("btnToggleLabels").onclick = (e) => {
+      const piano = document.getElementById("piano");
+      piano.classList.toggle("labels-hidden");
+      const hidden = piano.classList.contains("labels-hidden");
+      e.target.textContent = hidden ? "Labels: OFF" : "Labels: ON";
+      e.target.classList.toggle("active", !hidden);
+    };
+
+    buildPiano();
+    saveStats();
+    nextQuestion();
+  </script>
+</body>
+</html>

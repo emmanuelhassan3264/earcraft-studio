@@ -1,0 +1,17 @@
+{
+  "name": "earcraft-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EarCraft Studio — Mobile Piano Ear-Training & Chord App",
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

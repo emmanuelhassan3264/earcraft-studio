@@ -1,0 +1,8 @@
+{
+  "appId": "ng.com.elitetechhub.earcraft",
+  "appName": "EarCraft Studio",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b0f17"
+  }
+}
